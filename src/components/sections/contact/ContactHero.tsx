@@ -2,7 +2,7 @@ import { getImageProps } from "next/image";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { contactHero } from "@/content/contact";
 import { img } from "@/content/images";
-import { contactInfo } from "@/content/site";
+import { getSiteSettings } from "@/lib/cms";
 import { DisplayText } from "@/components/ui/DisplayText";
 
 /**
@@ -12,13 +12,14 @@ import { DisplayText } from "@/components/ui/DisplayText";
  * Desktop: title + form left (500), photo collage + contact details right (552).
  * Mobile: title → collage → details → form.
  */
-const info = [
-  { icon: "/svg/generated/contact/icon-mail.svg", label: "Email", value: contactInfo.email, href: `mailto:${contactInfo.email}` },
-  { icon: "/svg/generated/contact/icon-phone.svg", label: "Điện thoại", value: contactInfo.phone, href: `tel:${contactInfo.phone.replace(/\s/g, "")}` },
-  { icon: "/svg/generated/contact/icon-clock.svg", label: "Giờ làm việc", value: contactInfo.hours },
-];
-
-export function ContactHero() {
+export async function ContactHero() {
+  // Email, phone and hours come from Site settings in Sanity (local content as fallback).
+  const { contact } = await getSiteSettings();
+  const info = [
+    { icon: "/svg/generated/contact/icon-mail.svg", label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+    { icon: "/svg/generated/contact/icon-phone.svg", label: "Điện thoại", value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, "")}` },
+    { icon: "/svg/generated/contact/icon-clock.svg", label: "Giờ làm việc", value: contact.hours },
+  ].filter((i) => i.value);
   const {
     props: { srcSet: desktopSrcSet },
   } = getImageProps({ ...img("generated/contact/collage-desktop"), alt: "", sizes: "657px" });

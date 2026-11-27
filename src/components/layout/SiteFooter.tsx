@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { img } from "@/content/images";
-import { externalLinkProps, footerNav, footerPartners, routes, socialLinks } from "@/content/site";
+import { externalLinkProps, footerNav, footerPartners, routes } from "@/content/site";
+import { getSiteSettings } from "@/lib/cms";
 
 /**
  * Footer (Figma "Footer" 2899:42099 desktop, "Frame 6859" mobile).
@@ -64,7 +65,8 @@ export function MelonTop() {
   );
 }
 
-function FooterLinks() {
+async function FooterLinks() {
+  const { social } = await getSiteSettings();
   return (
     <div className="container-site relative mt-16 lg:mt-[174px]">
       <div className="flex flex-col gap-11 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
@@ -74,7 +76,7 @@ function FooterLinks() {
         </Link>
 
         <div className="flex flex-col gap-11 md:flex-row md:flex-wrap md:gap-16 lg:flex-1 lg:flex-nowrap">
-          <ul className="grid shrink-0 grid-flow-col grid-cols-2 grid-rows-2 gap-x-10 gap-y-4 md:grid-flow-row md:grid-cols-1 md:grid-rows-none md:gap-y-2">
+          <ul className="grid shrink-0 grid-flow-col grid-cols-2 grid-rows-3 gap-x-10 gap-y-4 md:grid-flow-row md:grid-cols-1 md:grid-rows-none md:gap-y-2">
             {footerNav.main.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="-my-1 inline-block py-1 text-subtitle font-bold hover:underline">
@@ -119,8 +121,8 @@ function FooterLinks() {
         </div>
 
         <ul className="flex gap-2">
-          {socialLinks.map((s) => (
-            <li key={s.icon}>
+          {social.map((s) => (
+            <li key={s.label}>
               <a
                 href={s.href}
                 {...externalLinkProps}
@@ -128,7 +130,7 @@ function FooterLinks() {
                 className="flex size-8 items-center justify-center rounded-full bg-honey-card transition-transform hover:scale-110"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- icon */}
-                <img loading="lazy" src={`/svg/icons/social/${s.icon}.svg`} alt="" width={19} height={19} />
+                <img loading="lazy" src={`/svg/icons/social/${s.label.toLowerCase()}.svg`} alt="" width={19} height={19} />
               </a>
             </li>
           ))}

@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { nutrition, type ProductDetail } from "@/content/productDetails";
+import type { ProductDetail } from "@/content/productDetails";
+import type { Product } from "@/lib/cms/types";
 import { routes } from "@/content/site";
 import { cn } from "@/lib/cn";
 
@@ -11,7 +12,8 @@ import { cn } from "@/lib/cn";
  * Two pill tabs (active = green, inactive = white), a white table with a 2 px border in the
  * product color, then "Đến nơi bán" (green) and "Liên hệ ngay" (white). A mascot sits to the left.
  */
-export function SpecTabs({ detail }: { detail: ProductDetail }) {
+/** `detail` = in-code design (colour); `product` = CMS text (spec and nutrition rows). */
+export function SpecTabs({ detail, product }: { detail: ProductDetail; product: Pick<Product, "specs" | "nutrition"> }) {
   const [tab, setTab] = useState<"spec" | "nutrition">("spec");
   const id = useId();
   const tabs = [
@@ -20,8 +22,8 @@ export function SpecTabs({ detail }: { detail: ProductDetail }) {
   ];
   const rows =
     tab === "spec"
-      ? detail.specs
-      : [{ label: "Thành phần dinh dưỡng (100g)", value: "Hàm lượng" }, ...nutrition];
+      ? product.specs
+      : [{ label: "Thành phần dinh dưỡng (100g)", value: "Hàm lượng" }, ...product.nutrition];
 
   return (
     <section aria-label="Thông số sản phẩm" className="section-gap">

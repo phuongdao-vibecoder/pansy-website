@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Carousel } from "@/components/ui/Carousel";
-import { img, type ImageKey } from "@/content/images";
-import { products, routes, type Product } from "@/content/site";
+import { routes } from "@/content/site";
+import { getProducts } from "@/lib/cms";
+import type { Product } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 import { DisplayText } from "@/components/ui/DisplayText";
 
@@ -19,7 +20,7 @@ const cardStyle: Record<Product["color"], { border: string; text: string }> = {
 };
 
 export function ProductCard({ product, className }: { product: Product; className?: string }) {
-  const image = img(`shared/product-card-${product.slug}` as ImageKey);
+  const image = product.cardImage;
   const s = cardStyle[product.color];
   return (
     <Link
@@ -50,7 +51,8 @@ export function ProductCard({ product, className }: { product: Product; classNam
   );
 }
 
-export function ProductLines() {
+export async function ProductLines() {
+  const products = await getProducts();
   return (
     <section aria-labelledby="product-lines-title" className="section-gap">
       <Reveal className="container-site flex flex-col items-center gap-12">

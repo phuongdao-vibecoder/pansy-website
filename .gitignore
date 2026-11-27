@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!/.env.example
 
 # vercel
 .vercel
@@ -49,3 +50,10 @@ next-env.d.ts
 # file is kept on this machine only and never committed (decision 2026-11-11). The originals
 # are in _incoming/fonts/. The build does not use it (see src/app/fonts.ts).
 /src/app/fonts/*.woff2
+
+# Sanity Studio (separate project in studio/)
+/studio/node_modules/
+/studio/dist/
+/studio/.sanity/
+/studio/.env*
+!/studio/.env.example

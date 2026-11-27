@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Carousel } from "@/components/ui/Carousel";
-import { img } from "@/content/images";
-import { recipes, type Recipe } from "@/content/recipes";
+import { getRecipes } from "@/lib/cms";
+import type { RecipeSummary } from "@/lib/cms/types";
 import { routes } from "@/content/site";
 import { cn } from "@/lib/cn";
 
@@ -13,8 +13,8 @@ import { cn } from "@/lib/cn";
  * Mobile: photo on top, text below (343 wide, radius 24). Arrows and dots under the card.
  * Used on Home and the product detail pages.
  */
-function RecipeSlide({ recipe, cream }: { recipe: Recipe; cream: boolean }) {
-  const photo = img(recipe.image);
+function RecipeSlide({ recipe, cream }: { recipe: RecipeSummary; cream: boolean }) {
+  const photo = recipe.coverImage;
   return (
     <article className={cn("mx-[3px] flex h-full flex-col overflow-hidden rounded-lg shadow-hard-sm lg:mx-0 lg:mr-2 lg:h-[399px] lg:flex-row lg:rounded-xl", cream ? "bg-green-500 text-white" : "bg-sunorange-bg text-ink")}>
       <Image
@@ -56,8 +56,19 @@ function RecipeSlide({ recipe, cream }: { recipe: Recipe; cream: boolean }) {
  * tone "orange": on the orange melon background (Home).
  * tone "cream": on cream (product detail pages) — dark green heading, green card.
  */
-export function RecipeCarousel({ tone = "orange", className }: { tone?: "orange" | "cream"; className?: string }) {
+export async function RecipeCarousel({
+  tone = "orange",
+  className,
+  recipes: chosen,
+}: {
+  tone?: "orange" | "cream";
+  className?: string;
+  /** Recipes to show (product pages pass the product's chosen recipes); default: all recipes. */
+  recipes?: RecipeSummary[];
+}) {
   const cream = tone === "cream";
+  const recipes = chosen ?? (await getRecipes());
+  if (!recipes.length) return null;
   return (
     <section aria-labelledby="recipes-title" className={cn("container-site relative", cream ? "text-ink" : "text-white", className)}>
       {cream && (

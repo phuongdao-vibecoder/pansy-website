@@ -4,6 +4,7 @@ import { MenuCollection } from "@/components/sections/menu/MenuCollection";
 import { VideoSection } from "@/components/sections/menu/VideoSection";
 import { menuBanner } from "@/content/menu";
 import { DisplayText } from "@/components/ui/DisplayText";
+import { getRecipeCategories, getRecipes } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "Thực đơn" };
 
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: "Thực đơn" };
  * Banner (+ slogan band) → "Tuyển tập vị ngon từ dưa" (tabs, cards, pagination) →
  * TikTok videos → contact + footer (layout).
  */
-export default function MenuPage() {
+export default async function MenuPage() {
+  const [recipes, categories] = await Promise.all([getRecipes(), getRecipeCategories()]);
   return (
     <main data-page-bg="light" className="overflow-x-clip">
       <PageBanner
@@ -29,7 +31,7 @@ export default function MenuPage() {
           <DisplayText>{menuBanner.title[1]}</DisplayText>
         </h1>
       </PageBanner>
-      <MenuCollection />
+      <MenuCollection recipes={recipes} categories={categories} />
       <VideoSection />
     </main>
   );

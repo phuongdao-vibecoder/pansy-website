@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { DraftModeBanner } from "@/components/layout/DraftModeBanner";
+import { getSiteSettings } from "@/lib/cms";
+import { allowIndexing, siteUrl } from "@/lib/sanity/env";
 import { nunito } from "./fonts";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Dưa Lưới Pansy — Chuẩn Giòn, Chuẩn Ngọt, Chuẩn Pansy",
-    template: "%s | Dưa Lưới Pansy",
-  },
-  description:
-    "Pansy là thương hiệu dưa lưới cao cấp được trồng và chăm sóc tại Soleil Farm, đạt chuẩn GlobalG.A.P.",
-  // Frontend demo: keep it out of search engines.
-  robots: { index: false, follow: false },
-};
+/** Site-wide defaults from Sanity "Site settings" (local text as fallback). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteSettings();
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: seo.title, template: "%s | Dưa Lưới Pansy" },
+    description: seo.description,
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: "Dưa Lưới Pansy",
+      ...(seo.ogImage ? { images: [{ url: seo.ogImage.src, width: seo.ogImage.width, height: seo.ogImage.height }] } : {}),
+    },
+    robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -28,7 +38,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <Suspense>
+          <DraftModeBanner />
+        </Suspense>
+      </body>
     </html>
   );
 }

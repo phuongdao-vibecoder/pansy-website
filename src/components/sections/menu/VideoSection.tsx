@@ -3,7 +3,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Carousel } from "@/components/ui/Carousel";
 import { img } from "@/content/images";
 import { menuVideos } from "@/content/menu";
-import { externalLinkProps, tiktokUrl } from "@/content/site";
+import { externalLinkProps, tiktokUrl as defaultTiktokUrl } from "@/content/site";
+import { getSiteSettings } from "@/lib/cms";
 
 /**
  * TikTok video row (Figma "Video-d" 2174:5125; mobile "Video" 2925:45218).
@@ -13,7 +14,9 @@ import { externalLinkProps, tiktokUrl } from "@/content/site";
  * (new tab).
  */
 
-export function VideoSection() {
+export async function VideoSection() {
+  const { social } = await getSiteSettings();
+  const tiktokUrl = social.find((s) => s.label === "TikTok")?.href ?? defaultTiktokUrl;
   return (
     <section className="section-gap">
       <Reveal className="container-site">

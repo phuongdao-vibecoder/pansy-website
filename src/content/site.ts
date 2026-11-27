@@ -16,6 +16,9 @@ export const routes = {
   distribution: "/he-thong-phan-phoi",
   stores: "/diem-ban",
   news: "/tin-tuc",
+  article: (slug: string) => `/tin-tuc/${slug}`,
+  guides: "/cam-nang",
+  guide: (slug: string) => `/cam-nang/${slug}`,
 } as const;
 
 export type ProductSlug = "sunorange" | "sunyellow" | "sunhoney";
@@ -63,7 +66,7 @@ export type NavItem = {
 
 /** Main navigation (Figma "navbar" 2227:5316). "Liên Hệ" is rendered as a button. */
 /** Order used in the Figma dropdown and mobile menu: Orange, Honey, Yellow. */
-const navProductOrder: ProductSlug[] = ["sunorange", "sunhoney", "sunyellow"];
+export const navProductOrder: ProductSlug[] = ["sunorange", "sunhoney", "sunyellow"];
 
 export const mainNav: NavItem[] = [
   { label: "Về Pansy", href: routes.about },
@@ -82,7 +85,13 @@ export const contactNavItem = { label: "Liên Hệ", href: routes.contact };
 
 /** Footer link groups (Figma "footer" 16:20084) */
 export const footerNav = {
-  main: [...mainNav.map(({ label, href }) => ({ label, href })), contactNavItem],
+  main: [
+    ...mainNav.map(({ label, href }) => ({ label, href })),
+    contactNavItem,
+    // Not in Figma: links to the CMS-driven News and Guide pages (decision 2026-11-27).
+    { label: "Tin Tức", href: routes.news },
+    { label: "Cẩm Nang", href: routes.guides },
+  ],
   secondary: [
     { label: "Trang Trại", href: routes.farm },
     { label: "Hệ Thống Phân Phối", href: routes.distribution },
@@ -129,5 +138,4 @@ export const comingSoonPages = {
   farm: { title: "Trang Trại Soleil Farm" },
   distribution: { title: "Hệ Thống Phân Phối" },
   stores: { title: "Điểm Bán Gần Bạn" },
-  news: { title: "Tin Tức" },
 } as const;

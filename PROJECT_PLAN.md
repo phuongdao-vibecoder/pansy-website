@@ -258,7 +258,33 @@ Audit of every route, then functional, responsive and technical QA. Typography a
 
 **Tooling:** `.claude/launch.json` gained `pansy-prod` (`next start` on port 3001) for testing the production build.
 
-## Pending / open items (as of 2026-11-11)
+### Phase 15 notes (Sanity CMS, 2026-11-27)
+Approved: schemas as proposed; empty bodies for the three undesigned recipes; News and Guide list/detail pages from existing components; `/cam-nang`; Studio hosted on Sanity; webhook revalidation; draft preview.
+
+| Decision | What | Why |
+|---|---|---|
+| Studio separate | `studio/` is its own package (sanity 6, deployed with `sanity deploy`), excluded from the site's tsconfig/ESLint | Keeps Studio (~1,000 packages) out of the public site bundle |
+| Light client libraries | Site uses `@sanity/client`, `@sanity/image-url`, `@portabletext/react`, `@sanity/webhook`, `@sanity/preview-url-secret` (not `next-sanity`) | `next-sanity` pulls in Studio and styled-components as peers |
+| Cached data layer | `sanityFetch` = `"use cache"` + `cacheLife("max")` + type tags; Draft Mode bypasses it automatically (Next.js 16 docs) | Static pages, instant updates on publish |
+| Revalidation | Signed webhook → `revalidateTag(type, { expire: 0 })` | Next visit shows the change; stale-while-revalidate (`"max"`) would show the old version once more |
+| Local fallback | No project ID → content from `src/content` | Live site unchanged until Sanity is configured and migrated |
+| Product slugs fixed | 3 slugs only; create/delete/duplicate/unpublish removed for products and site settings | Colours and art are in code per slug |
+| Design data in code | Illustrations, label coordinates, page colours, certification block, retailers, video cards, home/About copy | Editing them in a CMS could break the layout |
+| Empty recipe bodies | Body optional; empty sections hidden; summary + key facts shown when there is no body | Your decision: no duplicated sample body |
+| Engagement samples | Figma reactions/comments only on "Kem Dưa Lưới" | Visitor activity is not CMS content and needs a backend |
+| Thực đơn list | Real recipes; counted tabs; featured flag; pagination only past 9; empty-category message | Replaces the placeholder grid |
+| Dates | Card date "23-8-2022" format, Vietnam time; migrated recipes keep the Figma date 23-8-2022 | Matches Figma |
+| FAQ answers | Portable Text paragraphs (blank line = new paragraph, line breaks kept), paragraph gap = one line | Same look as before |
+| News / Guide pages | Built from `PageBanner`, Thực đơn pills and cards, recipe reading column; see HANDOFF "Deviations" | No Figma design (approved deviation) |
+| Footer links | "Tin Tức", "Cẩm Nang" added; mobile list 2 × 3 | Pages need an entry point; header unchanged |
+| SEO | Optional SEO fields with fallbacks; `metadataBase`; sitemap; robots; indexing switch `NEXT_PUBLIC_ALLOW_INDEXING` (default off) | Site stays `noindex` until you decide |
+| Empty static params | `__placeholder__` slug when no articles/guides exist (renders 404) | Cache Components requires at least one param |
+
+**Verification:** `npx tsc --noEmit`, `npm run lint`, `npm run build` pass (32 routes). `npx sanity schema validate`: 0 errors, 0 warnings. Migration dry run: 17 documents, 22 images. The site's GROQ queries were run (groq-js) against the documents the migration creates: every product, recipe, category, FAQ and setting field matches the current site. Production build checked in fallback mode (17 pages, 1,155 assets OK, 0 layout issues at 1440/1024/768/375/320, 0 console errors) and against a local stand-in Sanity API with sample articles and guides (pages render; layout clean at 1440; filter works). **Not tested:** a real Sanity project, the real webhook, Studio's Presentation preview and hosted Studio (need your project ID and tokens); browsers other than Chrome.
+
+## Pending / open items (as of 2026-11-27)
+- Sanity setup steps 1–9 (HANDOFF "Sanity CMS → Setup"), then commit/push approval for Phase 15.
+- Marketing: fill in the three empty recipe bodies; confirm the Cẩm nang wording.
 - Contrast: decided. Exact Figma brand colours everywhere, including buttons and cards (known WCAG AA gap, see Phase 11 notes).
 - Manual checks still needed: Safari (macOS + iOS), Firefox, Edge, a real Android phone and an iPad. Automated testing covered Chrome only.
 - Figma image-render API rate-limited until about 2026-11-14; use `scripts/figma/` with `_incoming/figma-api/geo.json`.

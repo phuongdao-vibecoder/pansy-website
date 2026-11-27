@@ -12,22 +12,34 @@ import {
 import { SpecTabs } from "@/components/sections/detail/SpecTabs";
 import { RetailerStrip } from "@/components/sections/products/RetailerStrip";
 import { inStore, productDetails } from "@/content/productDetails";
-import { getProduct, products } from "@/content/site";
+import { products as designProducts, routes } from "@/content/site";
+import { getProduct, getProducts, getRecipesForProduct } from "@/lib/cms";
+import { cmsMetadata } from "@/lib/cms/metadata";
 import { cn } from "@/lib/cn";
 
+/** Only the three designed products have a page (their colours and art live in code). */
 export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+  return designProducts.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/san-pham/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: getProduct(slug)?.name ?? "Sản phẩm" };
+  const product = await getProduct(slug);
+  if (!product) return { title: "Sản phẩm" };
+  return cmsMetadata({
+    title: product.name,
+    description: product.infoParagraphs[0] ?? product.tagline,
+    seo: product.seo,
+    image: product.heroImage,
+    path: routes.product(product.slug),
+  });
 }
 
 /**
  * Product detail template (Figma SunOrange 406:33571, SunYellow 406:35104, SunHoney 406:36617).
  * Order: hero → info → spec tabs → certification card → (cream) recipes → in-store →
  * retailers → other products → contact + footer.
+ * Text and photos come from Sanity; colours, illustrations and composites from code.
  */
 export default function ProductDetailPage({ params }: PageProps<"/san-pham/[slug]">) {
   // Reading params is wrapped in Suspense so client navigations can show the shell
@@ -41,8 +53,9 @@ export default function ProductDetailPage({ params }: PageProps<"/san-pham/[slug
 
 async function ProductDetail({ params }: { params: PageProps<"/san-pham/[slug]">["params"] }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) notFound();
+  const [products, recipes] = await Promise.all([getProducts(), getRecipesForProduct(product)]);
   const detail = productDetails[product.slug];
 
   return (
@@ -50,9 +63,9 @@ async function ProductDetail({ params }: { params: PageProps<"/san-pham/[slug]">
       {/* Product-colored part, with the faint dotted pattern (7%) behind the top */}
       <div className={cn("relative isolate pb-[120px] lg:pb-[200px]", detail.bg)}>
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[2265px] bg-[url(/images/shared/pattern-dots-2.webp)] bg-[length:1490px_auto] bg-top opacity-[0.07]" />
-        <DetailHero detail={detail} />
-        <DetailInfo detail={detail} />
-        <SpecTabs detail={detail} />
+        <DetailHero product={product} />
+        <DetailInfo detail={detail} product={product} />
+        <SpecTabs detail={detail} product={product} />
       </div>
 
       {/* The certification card straddles the colored → cream edge (Figma: 463 px into the card) */}
@@ -61,7 +74,7 @@ async function ProductDetail({ params }: { params: PageProps<"/san-pham/[slug]">
         <CertificationCard />
       </div>
 
-      <RecipeCarousel tone="cream" className="mt-[120px] lg:mt-[211px]" />
+      <RecipeCarousel tone="cream" recipes={recipes} className="mt-[120px] lg:mt-[211px]" />
       <Occasions
         id="instore-title"
         items={inStore}
@@ -72,7 +85,7 @@ async function ProductDetail({ params }: { params: PageProps<"/san-pham/[slug]">
         }
       />
       <RetailerStrip />
-      <CrossSell current={product.slug} />
+      <CrossSell current={product.slug} products={products} />
     </main>
   );
 }

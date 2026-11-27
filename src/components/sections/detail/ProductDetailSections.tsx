@@ -4,8 +4,9 @@ import { FeatureTiles } from "@/components/sections/FeatureTiles";
 import { Button } from "@/components/ui/Button";
 import { Marquee } from "@/components/ui/Marquee";
 import { img } from "@/content/images";
-import { certifications, crossSellImage, type ProductDetail } from "@/content/productDetails";
-import { getProduct, products, routes, type Product } from "@/content/site";
+import { certifications, type ProductDetail } from "@/content/productDetails";
+import { routes } from "@/content/site";
+import type { Product } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 import { DisplayText } from "@/components/ui/DisplayText";
 
@@ -16,9 +17,8 @@ import { DisplayText } from "@/components/ui/DisplayText";
  */
 
 /** Hero (Figma "Frame 6717", 853 px): title left, 600×600 product photo right, slogan, yellow band. */
-export function DetailHero({ detail }: { detail: ProductDetail }) {
-  const product = getProduct(detail.slug)!;
-  const photo = img(detail.heroImage);
+export function DetailHero({ product }: { product: Product }) {
+  const photo = product.heroImage;
   return (
     <section className="relative isolate overflow-hidden text-white lg:h-[853px]">
       <div className="container-site relative pt-[103px] pb-16 lg:pt-[214px] lg:pb-0">
@@ -39,9 +39,9 @@ export function DetailHero({ detail }: { detail: ProductDetail }) {
           className="mx-auto mt-6 w-full max-w-[300px] lg:absolute lg:top-[154px] lg:left-[calc(var(--gutter)+528px)] lg:mt-0 lg:w-[600px] lg:max-w-none"
         />
         <p className="mt-6 font-display text-ot-small tracking-[0.02em] uppercase lg:absolute lg:top-[558px] lg:mt-0 lg:max-w-[527px] lg:text-ot-subheading">{/* Nunito demo: max-w keeps it off the photo */}
-          <DisplayText>{detail.slogan[0]}</DisplayText>
+          <DisplayText>{product.slogan[0]}</DisplayText>
           <br />
-          <DisplayText>{detail.slogan[1]}</DisplayText>
+          <DisplayText>{product.slogan[1]}</DisplayText>
         </p>
       </div>
       <Marquee className="bg-yellow-500 lg:absolute lg:inset-x-0 lg:top-[820px]" />
@@ -50,7 +50,8 @@ export function DetailHero({ detail }: { detail: ProductDetail }) {
 }
 
 /** "THÔNG TIN CHI TIẾT" (Figma Frame 6737 / 6753): centered title, text, tiles + product picture. */
-export function DetailInfo({ detail }: { detail: ProductDetail }) {
+/** `detail` = in-code design (generated feature picture); `product` = CMS text. */
+export function DetailInfo({ detail, product }: { detail: ProductDetail; product: Product }) {
   const feature = img(detail.featureImage);
   return (
     <section aria-labelledby="info-title" className="mt-[120px] text-white lg:mt-[149px]">
@@ -59,12 +60,12 @@ export function DetailInfo({ detail }: { detail: ProductDetail }) {
           <div className="flex flex-col gap-3">
             <p className="text-subtitle font-bold uppercase">Thông tin chi tiết</p>
             <h2 id="info-title" className="font-display text-ot-title tracking-[0.02em] lg:text-ot-subheading">
-              <DisplayText>{detail.infoTitle[0]}</DisplayText>
+              <DisplayText>{product.infoTitle[0]}</DisplayText>
               <br />
-              <DisplayText>{detail.infoTitle[1]}</DisplayText>
+              <DisplayText>{product.infoTitle[1]}</DisplayText>
             </h2>
           </div>
-          {detail.infoParagraphs.map((p) => (
+          {product.infoParagraphs.map((p) => (
             <p key={p} className="text-body">
               {p}
             </p>
@@ -138,7 +139,7 @@ const crossText: Record<Product["color"], string> = {
   "sunhoney-500": "text-sunhoney-500",
 };
 
-export function CrossSell({ current }: { current: Product["slug"] }) {
+export function CrossSell({ current, products }: { current: Product["slug"]; products: Product[] }) {
   const others = products.filter((p) => p.slug !== current);
   return (
     <section aria-labelledby="crosssell-title" className="section-gap">
@@ -150,7 +151,7 @@ export function CrossSell({ current }: { current: Product["slug"] }) {
         </h2>
         <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-20">
           {others.map((p) => {
-            const photo = img(crossSellImage[p.slug]);
+            const photo = p.crossSellImage;
             return (
               <li key={p.slug}>
                 <article className={cn("relative isolate flex flex-col items-center gap-4 overflow-hidden rounded-md border-4 bg-white px-7 pt-7 text-center", crossBorder[p.color])}>

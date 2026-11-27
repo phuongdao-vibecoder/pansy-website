@@ -3,7 +3,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Carousel } from "@/components/ui/Carousel";
 import { img } from "@/content/images";
 import { productLines, type ProductLine } from "@/content/products";
-import { getProduct } from "@/content/site";
+import { getProducts } from "@/lib/cms";
+import type { Product } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 import { DisplayText } from "@/components/ui/DisplayText";
 
@@ -17,8 +18,7 @@ const cardBg = {
   sunhoney: "bg-sunhoney-500",
 } as const;
 
-function CompareCard({ line }: { line: ProductLine }) {
-  const product = getProduct(line.slug)!;
+function CompareCard({ line, product }: { line: ProductLine; product: Product }) {
   const picture = img(line.compareImage);
   return (
     <article className={cn("flex h-full flex-col gap-5 rounded-sm p-6", cardBg[line.slug])}>
@@ -33,7 +33,7 @@ function CompareCard({ line }: { line: ProductLine }) {
       />
       <table className="w-full overflow-hidden rounded-sm bg-white text-left text-body text-ink outline outline-[0.8px] outline-sunhoney-500 [border-collapse:collapse]">
         <tbody>
-          {line.compare.map((row) => (
+          {product.comparison.map((row) => (
             <tr key={row.label} className="border-t-[0.8px] border-sunhoney-500 first:border-t-0">
               <th scope="row" className="w-[115px] border-r-[0.8px] border-sunhoney-500 px-[18px] py-2 align-top font-bold">
                 {row.label}
@@ -47,7 +47,11 @@ function CompareCard({ line }: { line: ProductLine }) {
   );
 }
 
-export function ProductComparison() {
+export async function ProductComparison() {
+  const rows = (await getProducts()).flatMap((product) => {
+    const line = productLines.find((l) => l.slug === product.slug);
+    return line ? [{ product, line }] : [];
+  });
   return (
     <section aria-labelledby="compare-title" className="section-gap">
       <Reveal className="container-site flex flex-col gap-12">
@@ -55,9 +59,9 @@ export function ProductComparison() {
           Tổng quan các dòng dưa của Pansy
         </h2>
         <ul className="hidden grid-cols-3 gap-6 lg:grid">
-          {productLines.map((l) => (
-            <li key={l.slug}>
-              <CompareCard line={l} />
+          {rows.map(({ line, product }) => (
+            <li key={line.slug}>
+              <CompareCard line={line} product={product} />
             </li>
           ))}
         </ul>
@@ -70,8 +74,8 @@ export function ProductComparison() {
           slideClassName="w-[320px]"
           arrowsClassName="px-[6px]"
         >
-          {productLines.map((l) => (
-            <CompareCard key={l.slug} line={l} />
+          {rows.map(({ line, product }) => (
+            <CompareCard key={line.slug} line={line} product={product} />
           ))}
         </Carousel>
       </Reveal>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, CloseIcon, MenuIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
-import { contactNavItem, mainNav, routes, type NavItem } from "@/content/site";
+import { contactNavItem, mainNav, routes, type NavItem, type Product, type ProductSlug } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { DisplayText } from "@/components/ui/DisplayText";
 
@@ -23,6 +23,17 @@ const productTextColor = {
   "sunyellow-500": "text-sunyellow-500",
 } as const;
 
+export type ProductNavLink = { slug: ProductSlug; name: string; color: Product["color"] };
+
+/** Main navigation with the product names from the CMS (menu order) under "Sản Phẩm". */
+function buildNav(productLinks: ProductNavLink[]): NavItem[] {
+  return mainNav.map((item) =>
+    item.children
+      ? { ...item, children: productLinks.map((p) => ({ label: p.name, href: routes.product(p.slug), color: p.color })) }
+      : item,
+  );
+}
+
 function Logo() {
   return (
     <Link href={routes.home} aria-label="Pansy — Trang chủ" className="shrink-0">
@@ -32,7 +43,8 @@ function Logo() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ productLinks }: { productLinks: ProductNavLink[] }) {
+  const nav = buildNav(productLinks);
   // The header does not read the current URL: that would make every page
   // dynamic under Cache Components. Menu links close the menu on click instead.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -74,7 +86,7 @@ export function SiteHeader() {
         <div className="flex h-16 items-center justify-between rounded-full bg-white px-8">
           <Logo />
           <nav aria-label="Chính" className="flex items-center gap-8">
-            {mainNav.map((item) =>
+            {nav.map((item) =>
               item.children ? (
                 <DesktopDropdown key={item.href} item={item} />
               ) : (
@@ -108,7 +120,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <MobileMenu nav={nav} onClose={() => setMenuOpen(false)} />}
     </header>
   );
 }
@@ -196,7 +208,7 @@ function DesktopDropdown({ item }: { item: NavItem }) {
   );
 }
 
-function MobileMenu({ onClose }: { onClose: () => void }) {
+function MobileMenu({ nav, onClose }: { nav: NavItem[]; onClose: () => void }) {
   const [productsOpen, setProductsOpen] = useState(false);
 
   return (
@@ -206,7 +218,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
     >
       {/* Figma 2955:36357: right-aligned links, padding 40/16, gap 24 */}
       <nav aria-label="Chính" className="flex flex-col items-end gap-6 px-4 py-10 text-right">
-        {mainNav.map((item) =>
+        {nav.map((item) =>
           item.children ? (
             <div key={item.href} className="flex flex-col items-end gap-4">
               <div className="flex items-center gap-1">

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { img } from "@/content/images";
-import { externalLinkProps, socialLinks, tiktokUrl } from "@/content/site";
+import { externalLinkProps } from "@/content/site";
+import { getSiteSettings } from "@/lib/cms";
 
 /**
  * "Theo dõi @Pansymelon" (Figma "Social" 2515:9668; desktop frame 2384:22865).
@@ -9,10 +10,13 @@ import { externalLinkProps, socialLinks, tiktokUrl } from "@/content/site";
  * that needs the individual thumbnails, which do not exist in the file, so mobile
  * shows the same grid, full width.
  */
-/** Figma order is TikTok, Facebook, Instagram; Instagram is removed (no URL). */
-const icons = ["tiktok", "facebook"] as const;
+/** Figma order is TikTok, Facebook, Instagram; Instagram is removed (no URL). Links come from Site settings. */
+const order = ["TikTok", "Facebook"] as const;
 
-export function SocialFeed() {
+export async function SocialFeed() {
+  const { social } = await getSiteSettings();
+  const links = order.map((label) => social.find((s) => s.label === label)).filter((s) => s !== undefined);
+  const tiktokUrl = social.find((s) => s.label === "TikTok")?.href;
   const grid = img("home/social-grid");
   return (
     <section aria-labelledby="social-title" className="container-site relative mt-[120px] text-white lg:mt-[208px]">
@@ -25,13 +29,17 @@ export function SocialFeed() {
         Theo dõi <span className="text-yellow-500">@Pansymelon</span>
       </h2>
 
-      <a href={tiktokUrl} {...externalLinkProps} className="relative mx-auto mt-6 block max-w-[1168px] lg:mt-[30px]" aria-label="Xem video trên TikTok @Pansymelon (mở trong tab mới)">
-        <Image src={grid.src} width={grid.width} height={grid.height} alt="10 video công thức dưa lưới trên TikTok @Pansymelon" sizes="(min-width: 1200px) 1168px, 100vw" className="h-auto w-full" />
-      </a>
+      {tiktokUrl ? (
+        <a href={tiktokUrl} {...externalLinkProps} className="relative mx-auto mt-6 block max-w-[1168px] lg:mt-[30px]" aria-label="Xem video trên TikTok @Pansymelon (mở trong tab mới)">
+          <Image src={grid.src} width={grid.width} height={grid.height} alt="10 video công thức dưa lưới trên TikTok @Pansymelon" sizes="(min-width: 1200px) 1168px, 100vw" className="h-auto w-full" />
+        </a>
+      ) : (
+        <Image src={grid.src} width={grid.width} height={grid.height} alt="10 video công thức dưa lưới trên TikTok @Pansymelon" sizes="(min-width: 1200px) 1168px, 100vw" className="relative mx-auto mt-6 block h-auto w-full max-w-[1168px] lg:mt-[30px]" />
+      )}
 
       <ul className="mt-8 flex justify-center gap-8 lg:mt-[38px]">
-        {icons.map((name) => {
-          const link = socialLinks.find((s) => s.icon === name)!;
+        {links.map((link) => {
+          const name = link.label.toLowerCase();
           return (
             <li key={name}>
               <a href={link.href} {...externalLinkProps} aria-label={`${link.label} (mở trong tab mới)`} className="block transition-transform hover:scale-110">

@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
+import { RichText } from "@/components/ui/RichText";
 import { faq } from "@/content/contact";
+import type { FaqItem } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 
 /**
@@ -11,7 +13,8 @@ import { cn } from "@/lib/cn";
  * row with a red flower arrow, answer 8 px below. One item open at a time; all start closed
  * as in the design.
  */
-export function FaqSection() {
+/** `items` come from Sanity (FAQ documents, in order); the section title stays in code. */
+export function FaqSection({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const id = useId();
   return (
@@ -36,7 +39,7 @@ export function FaqSection() {
             </h2>
           </div>
           <ul className="flex flex-col">
-            {faq.items.map((item, i) => {
+            {items.map((item, i) => {
               const isOpen = open === i;
               return (
                 <li key={item.question} className="border-t-[0.5px] border-ink py-4 first:pt-4 lg:py-6">
@@ -65,9 +68,10 @@ export function FaqSection() {
                     role="region"
                     aria-labelledby={`${id}-q${i}`}
                     hidden={!isOpen}
-                    className="mt-2 pr-14 text-body whitespace-pre-line lg:pr-16"
+                    className="mt-2 pr-14 text-body lg:pr-16"
                   >
-                    {item.answer}
+                    {/* Paragraph gap = one line (1lh), the same as the blank line between paragraphs before. */}
+                    <RichText value={item.answer} variant="simple" />
                   </div>
                 </li>
               );

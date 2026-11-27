@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Marquee } from "@/components/ui/Marquee";
-import { img, type ImageKey } from "@/content/images";
+import { resolveImage } from "@/lib/cms/image-source";
+import type { ImageSource } from "@/lib/cms/types";
 import { routes } from "@/content/site";
 import { cn } from "@/lib/cn";
 
@@ -28,9 +29,10 @@ export function PageBanner({
   className = "h-[600px]",
   contentClassName = "pt-[424px] lg:pt-[250px]",
 }: {
-  image: ImageKey;
+  /** Local design image key, or a CMS image (recipe, news, guide covers). */
+  image: ImageSource;
   /** Separate picture below 1024 px. */
-  mobileImage?: ImageKey;
+  mobileImage?: ImageSource;
   /** Title block (eyebrow + title). */
   children: ReactNode;
   /** CSS object-position for small screens, where the photo is cropped. */
@@ -47,8 +49,8 @@ export function PageBanner({
   /** Top padding of the title block. */
   contentClassName?: string;
 }) {
-  const photo = img(image);
-  const photoMobile = mobileImage ? img(mobileImage) : null;
+  const photo = resolveImage(image);
+  const photoMobile = mobileImage ? resolveImage(mobileImage) : null;
   return (
     <>
       <section className={cn("relative isolate overflow-hidden", className)}>

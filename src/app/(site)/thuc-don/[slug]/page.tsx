@@ -4,27 +4,33 @@ import { Suspense } from "react";
 import { PageBanner } from "@/components/sections/PageBanner";
 import { RecipeArticle } from "@/components/sections/recipe/RecipeArticle";
 import { RelatedRecipes } from "@/components/sections/recipe/RelatedRecipes";
-import { recipeDetail } from "@/content/menu";
-import { getRecipe, recipeCategories, recipes } from "@/content/recipes";
+import { recipeEngagement } from "@/content/menu";
 import { routes } from "@/content/site";
+import { getRecipe, getSlugs } from "@/lib/cms";
+import { cmsMetadata } from "@/lib/cms/metadata";
 import { DisplayText } from "@/components/ui/DisplayText";
 
-export function generateStaticParams() {
-  return recipes.map((r) => ({ slug: r.slug }));
+/** Published recipes are prerendered; recipes published later render on their first visit. */
+export async function generateStaticParams() {
+  const slugs = await getSlugs("recipe");
+  // Cache Components needs at least one entry; the placeholder renders the 404 page.
+  return slugs.length ? slugs.map(({ slug }) => ({ slug })) : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/thuc-don/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: getRecipe(slug)?.title ?? "Công thức" };
+  const recipe = await getRecipe(slug);
+  if (!recipe) return { title: "Công thức" };
+  return cmsMetadata({ title: recipe.title, description: recipe.summary, seo: recipe.seo, image: recipe.coverImage, path: routes.recipe(recipe.slug) });
 }
 
 /**
  * Công thức (Figma "Công thức - Desktop" 406:38414, mobile 406:38803).
  * Banner with breadcrumb → recipe body → "Khám phá công thức khác" → contact + footer.
- * Only "Kem Dưa Lưới" is designed; the other sample recipes reuse its body with their own
- * title, category and photo (decision 2026-11-09: repeat the sample recipe data).
+ * Content comes from Sanity. Only "Kem Dưa Lưới" has a designed body; recipes with an empty
+ * body show their summary instead (decision 2026-11-27).
  * `params` is read inside <Suspense> (Cache Components).
  */
 export default function RecipePage({ params }: PageProps<"/thuc-don/[slug]">) {
@@ -37,14 +43,14 @@ export default function RecipePage({ params }: PageProps<"/thuc-don/[slug]">) {
 
 async function Recipe({ params }: { params: PageProps<"/thuc-don/[slug]">["params"] }) {
   const { slug } = await params;
-  const recipe = getRecipe(slug);
+  const recipe = await getRecipe(slug);
   if (!recipe) notFound();
-  const category = recipeCategories[recipe.category].toUpperCase();
+  const category = recipe.category.title.toUpperCase();
 
   return (
     <main data-page-bg="light" className="overflow-x-clip">
       <PageBanner
-        image={recipe.image}
+        image={recipe.coverImage}
         breadcrumb={[{ label: "THỰC ĐƠN", href: routes.menu }, { label: category }]}
         flowers={false}
         marquee="none"
@@ -55,8 +61,8 @@ async function Recipe({ params }: { params: PageProps<"/thuc-don/[slug]">["param
       >
         <h1 className="font-display text-[40px]/[52px] text-white lg:text-[81px]/[90px]"><DisplayText>{recipe.title}</DisplayText></h1>
       </PageBanner>
-      <RecipeArticle detail={recipeDetail} title={recipe.title} />
-      <RelatedRecipes current={recipe.slug} />
+      <RecipeArticle recipe={recipe} engagement={recipeEngagement[recipe.slug]} />
+      <RelatedRecipes items={recipe.related} />
     </main>
   );
 }

@@ -3,7 +3,9 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { img } from "@/content/images";
 import { productLines, type ProductLine } from "@/content/products";
-import { getProduct, routes } from "@/content/site";
+import { routes } from "@/content/site";
+import { getProducts } from "@/lib/cms";
+import type { Product } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 import { DisplayText } from "@/components/ui/DisplayText";
 
@@ -71,8 +73,7 @@ function Illustration({ line }: { line: ProductLine }) {
   );
 }
 
-function ProductCardLarge({ line }: { line: ProductLine }) {
-  const product = getProduct(line.slug)!;
+function ProductCardLarge({ line, product }: { line: ProductLine; product: Product }) {
   return (
     <article className={cn("flex flex-col gap-8 rounded-md p-6 text-white lg:w-[456px] lg:shrink-0 lg:p-8", cardBg[line.slug])}>
       <div className="flex flex-col gap-5">
@@ -88,19 +89,18 @@ function ProductCardLarge({ line }: { line: ProductLine }) {
         </div>
         <div className="flex flex-col gap-4">
           <h2 className="font-display text-ot-title tracking-[0.02em] text-yellow-500 uppercase"><DisplayText>{product.name}</DisplayText></h2>
-          <p className="text-body">{line.description}</p>
+          <p className="text-body">{product.description}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:gap-4">
-        {line.photos.map((key) => {
-          const p = img(key);
+        {product.gallery.map((p, i) => {
           return (
             <Image
-              key={key}
+              key={i}
               src={p.src}
               width={p.width}
               height={p.height}
-              alt=""
+              alt={p.alt}
               sizes="(min-width: 1024px) 188px, 45vw"
               className="aspect-[188/152] w-full rounded-xs object-cover"
             />
@@ -111,12 +111,21 @@ function ProductCardLarge({ line }: { line: ProductLine }) {
   );
 }
 
+/** Pairs each CMS product (list order) with its in-code design (illustration, labels, colours). */
+function withDesign(products: Product[]) {
+  return products.flatMap((product) => {
+    const line = productLines.find((l) => l.slug === product.slug);
+    return line ? [{ product, line }] : [];
+  });
+}
+
 const labelsPastRightEdge = (line: ProductLine) => line.labels.some((l) => l.x - PAD + l.w > FW);
 
-export function ProductShowcase() {
+export async function ProductShowcase() {
+  const rows = withDesign(await getProducts());
   return (
     <section aria-label="Các dòng dưa Pansy" className="container-site mt-[120px] flex flex-col gap-[120px] overflow-x-clip lg:mt-[160px] lg:gap-16 lg:overflow-x-visible">
-      {productLines.map((line, i) => (
+      {rows.map(({ line, product }, i) => (
         <Reveal
           key={line.slug}
           className={cn(
@@ -124,7 +133,7 @@ export function ProductShowcase() {
             i % 2 === 0 ? "lg:flex-row" : "lg:flex-row-reverse",
           )}
         >
-          <ProductCardLarge line={line} />
+          <ProductCardLarge line={line} product={product} />
           {/* SunHoney's "Vân lưới dày đặc" label sits ~17 % past the art's right edge (it uses the
               page margin in Figma). Below 1300 there is no margin for it, so that row keeps room
               on the right: 16 % on phones/tablets, 80 px at 1024–1299 (with smaller art). */}
