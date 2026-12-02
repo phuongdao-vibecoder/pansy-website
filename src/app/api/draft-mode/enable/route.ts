@@ -3,6 +3,7 @@ import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSanityConfigured } from "@/lib/sanity/env";
 import { getPreviewClient } from "@/lib/sanity/client";
+import { safePath } from "@/lib/safePath";
 
 /**
  * Turns on Draft Mode for Sanity Studio's Presentation (preview) tool.
@@ -19,5 +20,5 @@ export async function GET(request: Request) {
 
   (await draftMode()).enable();
   // Only same-site paths.
-  redirect(redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/");
+  redirect(safePath(redirectTo));
 }

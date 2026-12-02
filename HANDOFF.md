@@ -37,7 +37,7 @@ Editor preview → Studio "Presentation" → /api/draft-mode/enable (one-time se
 - **Fallback:** with no `NEXT_PUBLIC_SANITY_PROJECT_ID`, everything is read from `src/content` (`src/lib/cms/local.ts`), so the site looks exactly as before. **With the project ID set, Sanity is the only source:** migrate the content before adding the variable on Vercel.
 - **Design stays in code:** page colours, generated illustrations and their label positions, certification block, retailer logos, TikTok video cards, home/About marketing copy. Products are locked to the 3 designed slugs (Studio cannot create or delete products).
 - **Draft preview:** Studio → Presentation tab opens the site in Draft Mode next to the editor (drafts layered over published content, read with the Viewer token on the server). A dark bar "Đang xem bản nháp (chưa xuất bản)" with "Thoát xem bản nháp" shows only to the editor. The preview reloads when the editor saves; there are no click-to-edit overlays (Sanity "visual editing" can be added later).
-- **Images:** uploaded to Sanity, served from `cdn.sanity.io` (crop/hotspot kept), optimised by `next/image` (`images.remotePatterns` in `next.config.ts`). Every CMS image has required alt text, except the two decorative product gallery photos (`galleryImage`, alt optional and migrated empty, as on the site).
+- **Images:** uploaded to Sanity, served from `cdn.sanity.io` (crop/hotspot kept), optimised by `next/image` (`images.remotePatterns` in `next.config.ts`, limited to `/images/<project ID>/<dataset>/`, so other Sanity projects' images are refused). Every CMS image has required alt text, except the two decorative product gallery photos (`galleryImage`, alt optional and migrated empty, as on the site).
 - **SEO:** each product, recipe, article and guide has optional SEO title, description, sharing image and "hide from search"; fallbacks are the title, summary/excerpt and cover. Site-wide defaults in Site settings. Added `metadataBase`, `sitemap.xml` and `robots.txt`. **The site stays `noindex`** until `NEXT_PUBLIC_ALLOW_INDEXING=true`.
 
 ### Content types (Studio)
@@ -65,6 +65,8 @@ Product · Recipe · Recipe category · News article · Guide · Guide topic · 
 - Content published after a deploy is picked up on the next visit (new slugs render on first visit, then are cached).
 - Preview needs the site to allow framing by the Studio (no `X-Frame-Options` is set today) and third-party cookies for the Draft Mode cookie inside the Studio iframe; if a browser blocks them, use "Open preview" in a new tab.
 - `SANITY_API_HOST` (in `src/lib/sanity/client.ts`) is for local testing against a stand-in API only; leave it unset everywhere else.
+- **Sanity outage:** a failed build keeps the previous Vercel deployment. If Sanity is unreachable when a page refreshes after a publish, the page shows the error screen "Đã có lỗi xảy ra" (HTTP 500, "Thử lại" / "Về trang chủ"; `src/app/error.tsx`, `src/app/global-error.tsx`, `ErrorView`) until Sanity is back. Tested 2026-12-02 against an unreachable API.
+- Draft Mode redirects only go to same-site paths (`src/lib/safePath.ts`; rejects `//…`, `/\…`, full URLs).
 
 ## 1. Completed tasks
 | Phase | Result |

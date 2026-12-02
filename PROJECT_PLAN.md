@@ -275,6 +275,8 @@ Approved: schemas as proposed; empty bodies for the three undesigned recipes; Ne
 | Thực đơn list | Real recipes; counted tabs; featured flag; pagination only past 9; empty-category message | Replaces the placeholder grid |
 | Gallery alt text | Product gallery photos use `galleryImage` (alt optional) and migrate with empty alt; every other image keeps required alt (2026-11-30) | They are decorative on the site; your decision after the migration audit |
 | Cẩm nang hidden in Studio | `guide` and `guideCategory` left out of the Studio menu and "Create new" (`HIDDEN_TYPES`); schemas, data, Presentation config and the website unchanged (2026-12-02) | Your decision: guides are out of the CMS scope for now; hiding keeps them easy to bring back |
+| Error screen | `error.tsx` + `global-error.tsx` share `ErrorView`: same layout as the 404 page, "Đã có lỗi xảy ra", "Trang chưa tải được. Bạn thử lại sau ít phút nhé!", "Thử lại" and "Về trang chủ" (2026-12-02) | Not in Figma; wording follows the 404 page and the site's empty-state tone. Pre-merge audit: a Sanity outage showed Next's default error page |
+| Hardening (pre-merge audit) | Draft Mode redirects via `safePath` (blocks `/\evil.com`); image optimizer limited to this project and dataset (2026-12-02) | Open redirect and open image proxy found in the audit |
 | Dates | Card date "23-8-2022" format, Vietnam time; migrated recipes keep the Figma date 23-8-2022 | Matches Figma |
 | FAQ answers | Portable Text paragraphs (blank line = new paragraph, line breaks kept), paragraph gap = one line | Same look as before |
 | News / Guide pages | Built from `PageBanner`, Thực đơn pills and cards, recipe reading column; see HANDOFF "Deviations" | No Figma design (approved deviation) |
