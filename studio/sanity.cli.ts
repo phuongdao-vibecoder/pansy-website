@@ -5,7 +5,8 @@ export default defineCliConfig({
     projectId: process.env.SANITY_STUDIO_PROJECT_ID || "",
     dataset: process.env.SANITY_STUDIO_DATASET || "production",
   },
-  // Hosted at https://pansy-website.sanity.studio (`npm run deploy`); change it if the name is taken.
+  // Hosted at https://pansy-website.sanity.studio (`npm run deploy`), first deployed 2026-12-02.
   studioHost: "pansy-website",
-  deployment: { autoUpdates: true },
+  // appId: the hosted Studio created by the first deploy, so later deploys update the same Studio.
+  deployment: { appId: "ma1nrlgfkbwgg2dw7g5x9azq", autoUpdates: true },
 });
