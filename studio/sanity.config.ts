@@ -3,7 +3,7 @@ import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 import { resolve } from "./presentation";
-import { LOCKED_TYPES, schemaTypes } from "./schemaTypes";
+import { HIDDEN_TYPES, LOCKED_TYPES, schemaTypes } from "./schemaTypes";
 import { structure } from "./structure";
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || "";
@@ -29,14 +29,17 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
-    // Products and site settings are fixed by the website design: no "Create new" for them.
-    templates: (templates) => templates.filter((t) => !LOCKED_TYPES.includes(t.schemaType)),
+    // Products and site settings are fixed by the website design, and hidden types are out of
+    // scope: no "Create new" for either.
+    templates: (templates) =>
+      templates.filter((t) => !LOCKED_TYPES.includes(t.schemaType) && !HIDDEN_TYPES.includes(t.schemaType)),
   },
   document: {
     actions: (actions, { schemaType }) =>
       LOCKED_TYPES.includes(schemaType)
         ? actions.filter((a) => !["delete", "duplicate", "unpublish"].includes(a.action ?? ""))
         : actions,
-    newDocumentOptions: (items) => items.filter((i) => !LOCKED_TYPES.includes(i.templateId)),
+    newDocumentOptions: (items) =>
+      items.filter((i) => !LOCKED_TYPES.includes(i.templateId) && !HIDDEN_TYPES.includes(i.templateId)),
   },
 });

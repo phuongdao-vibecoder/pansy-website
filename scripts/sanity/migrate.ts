@@ -115,9 +115,11 @@ export async function buildDocuments(): Promise<Doc[]> {
       comparison: rows(p.comparison),
       cardImage: await imageRef(p.cardImage, p.name),
       heroImage: await imageRef(p.heroImage, p.name),
+      // Gallery photos are decorative on the site (empty alt), so they stay empty here too
+      // ("galleryImage": the one image type whose alt text is optional).
       gallery: [
-        { ...(await imageRef(p.gallery[0], p.name)), _key: key() },
-        { ...(await imageRef(p.gallery[1], p.name)), _key: key() },
+        { ...(await imageRef(p.gallery[0], p.gallery[0].alt)), _type: "galleryImage", _key: key() },
+        { ...(await imageRef(p.gallery[1], p.gallery[1].alt)), _type: "galleryImage", _key: key() },
       ],
       crossSellImage: await imageRef(p.crossSellImage, p.name),
     });

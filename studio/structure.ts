@@ -11,8 +11,8 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("recipeCategory").title("Danh mục công thức"),
       S.divider(),
       S.documentTypeListItem("article").title("Tin tức"),
-      S.documentTypeListItem("guide").title("Cẩm nang"),
-      S.documentTypeListItem("guideCategory").title("Chủ đề cẩm nang"),
+      // Cẩm nang (guide) and Chủ đề cẩm nang (guideCategory) are hidden: out of the CMS scope for
+      // now (decision 2026-12-02). Their schemas and data are kept (HIDDEN_TYPES in schemaTypes).
       S.documentTypeListItem("author").title("Tác giả"),
       S.divider(),
       S.documentTypeListItem("faq").title("Câu hỏi thường gặp"),

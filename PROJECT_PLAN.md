@@ -273,6 +273,8 @@ Approved: schemas as proposed; empty bodies for the three undesigned recipes; Ne
 | Empty recipe bodies | Body optional; empty sections hidden; summary + key facts shown when there is no body | Your decision: no duplicated sample body |
 | Engagement samples | Figma reactions/comments only on "Kem Dưa Lưới" | Visitor activity is not CMS content and needs a backend |
 | Thực đơn list | Real recipes; counted tabs; featured flag; pagination only past 9; empty-category message | Replaces the placeholder grid |
+| Gallery alt text | Product gallery photos use `galleryImage` (alt optional) and migrate with empty alt; every other image keeps required alt (2026-11-30) | They are decorative on the site; your decision after the migration audit |
+| Cẩm nang hidden in Studio | `guide` and `guideCategory` left out of the Studio menu and "Create new" (`HIDDEN_TYPES`); schemas, data, Presentation config and the website unchanged (2026-12-02) | Your decision: guides are out of the CMS scope for now; hiding keeps them easy to bring back |
 | Dates | Card date "23-8-2022" format, Vietnam time; migrated recipes keep the Figma date 23-8-2022 | Matches Figma |
 | FAQ answers | Portable Text paragraphs (blank line = new paragraph, line breaks kept), paragraph gap = one line | Same look as before |
 | News / Guide pages | Built from `PageBanner`, Thực đơn pills and cards, recipe reading column; see HANDOFF "Deviations" | No Figma design (approved deviation) |

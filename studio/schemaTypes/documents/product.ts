@@ -58,7 +58,23 @@ export const product = defineType({
       title: "Two photos (Sản phẩm page)",
       type: "array",
       group: "images",
-      of: [defineArrayMember({ type: "imageWithAlt" })],
+      // Decorative photos: alt text is optional here (empty on the site today), unlike other images.
+      of: [
+        defineArrayMember({
+          name: "galleryImage",
+          title: "Image",
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              title: "Alt text",
+              type: "string",
+              description: "Để trống nếu ảnh chỉ để trang trí.",
+            }),
+          ],
+        }),
+      ],
       validation: (r) => r.required().length(2),
     }),
     defineField({ name: "crossSellImage", title: "“Other products” card image", type: "imageWithAlt", group: "images", validation: (r) => r.required() }),

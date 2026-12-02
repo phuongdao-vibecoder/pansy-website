@@ -6,7 +6,7 @@ Start every session by reading **HANDOFF.md** (current state and the next step),
 
 ## Project
 Pansy melon website, built from Figma `Pansy (Final)` (file key `g4PojEPpLpLAD76MMVJ3F1`), live at https://pansy-website.vercel.app (GitHub `phuongdao-vibecoder/pansy-website`).
-**Sanity CMS (since 2026-11-27):** content management only: products, recipes, news (`/tin-tuc`), guides (`/cam-nang`), FAQ, site settings, edited in the hosted Sanity Studio (`studio/`) and refreshed on the site by a webhook. See HANDOFF "Sanity CMS".
+**Sanity CMS (since 2026-11-27):** content management only: products, recipes, news (`/tin-tuc`), guides (`/cam-nang`; hidden in Studio since 2026-12-02, schema and pages kept), FAQ, site settings, edited in the hosted Sanity Studio (`studio/`) and refreshed on the site by a webhook. See HANDOFF "Sanity CMS".
 **Out of scope:** customer authentication, e-commerce, sales management, real form submission, own database or backend beyond the Sanity integration routes. Do not add them.
 
 ## Commands
@@ -16,7 +16,7 @@ Pansy melon website, built from Figma `Pansy (Final)` (file key `g4PojEPpLpLAD76
 - `node scripts/rasterize-composites.mjs` — 2× PNGs for generated SVGs that contain photos (then `npm run images`)
 - If `PageProps`/`LayoutProps` types are missing: `npx next typegen`
 - `npm run sanity:migrate` — dry run of the one-time content migration to Sanity (`-- --write` to create; never overwrites existing documents)
-- Studio: `cd studio && npm run dev` (local, :3333) · `npm run deploy` (hosted) · `npx sanity schema validate`
+- Studio: `cd studio && npm run dev` (local, :3333; launch config `pansy-studio`) · `npm run deploy` (hosted) · `npx sanity schema validate`
 
 ## Rules
 1. **Follow Figma; don't invent.** Text, colors, sizes and positions come from Figma. Anything not in Figma (tablet layout, validation, motion timing…) is a decision: log it in `PROJECT_PLAN.md` under the phase's notes.

@@ -18,3 +18,9 @@ export const schemaTypes = [
 
 /** Types that cannot be created or deleted from Studio (fixed by the website design). */
 export const LOCKED_TYPES = ["product", "siteSettings"];
+
+/**
+ * Types kept in the schema (and data) but hidden from the Studio: not in the menu and not in
+ * "Create new". Cẩm nang is out of the CMS scope for now (decision 2026-12-02).
+ */
+export const HIDDEN_TYPES = ["guide", "guideCategory"];
