@@ -2,6 +2,10 @@ import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
+import "./branding/studio.css";
+import { PansyLogo } from "./branding/PansyLogo";
+import { PansyNavbar } from "./branding/PansyNavbar";
+import { pansyTheme } from "./branding/theme";
 import { resolve } from "./presentation";
 import { HIDDEN_TYPES, LOCKED_TYPES, schemaTypes } from "./schemaTypes";
 import { structure } from "./structure";
@@ -15,6 +19,11 @@ export default defineConfig({
   title: "Pansy website",
   projectId,
   dataset,
+  // Branding (studio/branding): Pansy logo as the workspace icon, Soleil Farm logo, white top bar,
+  // Structure column states, Nunito. Navigation only; the editor keeps Sanity's neutral theme.
+  icon: PansyLogo,
+  theme: pansyTheme,
+  studio: { components: { navbar: PansyNavbar } },
   plugins: [
     structureTool({ structure }),
     // Draft preview: opens the website in Draft Mode (via /api/draft-mode/enable) next to the editor.
